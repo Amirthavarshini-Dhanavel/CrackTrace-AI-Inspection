@@ -1,0 +1,4 @@
+# Stock OpenCV 5 for laptops and the benchmark baseline (setup B / C).
+# Never install this inside the COOL environment on AWS.
+# Install only ONE opencv pip package per environment.
+opencv-contrib-python-headless==5.0.0.93

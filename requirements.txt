@@ -1,0 +1,16 @@
+# CrackTrace application dependencies.
+#
+# Do NOT add any opencv-* package here. On AWS the COOL AMI provides cv2
+# (/opt/cool/venvs/python_3.11); a pip OpenCV would replace it.
+# On a laptop, also install requirements-stock-cv.txt.
+#
+# Versions are pinned with `pip freeze` before submission (Phase 10).
+numpy
+scikit-image
+fastapi
+uvicorn[standard]
+python-multipart
+boto3
+mcp
+pyyaml
+pytest

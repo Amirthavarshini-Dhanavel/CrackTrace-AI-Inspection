@@ -218,3 +218,41 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- CrackTrace ----
+# Project virtual environment
+.cracktrace/
+
+# Datasets, archives and photos stay local; only the fixed split lists are committed.
+data/*
+!data/README.md
+!data/splits/
+data/splits/*
+!data/splits/.gitkeep
+!data/splits/*.txt
+
+# Secrets and keys
+*.pem
+*.key
+.env.*
+!.env.example
+
+# Model weights (download or train; see models/README.md)
+models/*.onnx
+models/*.pt
+models/*.pth
+
+# Generated outputs
+outputs/
+eval/results/raw/
+bench/results/raw/
+
+# Web UI
+web/node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

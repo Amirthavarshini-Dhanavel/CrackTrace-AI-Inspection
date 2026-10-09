@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CrackTrace ArUco marker — print at actual size</title>
+<style>
+  @page { size: letter; margin: 12mm; }
+  body { font-family: Arial, sans-serif; color: #111; margin: 0; }
+  .sheet { width: 190mm; margin: 8mm auto; }
+  .pair { display: flex; gap: 16mm; align-items: flex-start; }
+  .card { width: 80mm; }
+  .marker-wrap {
+    width: 70mm; height: 70mm; margin: 0 auto;
+    background: #fff;
+    border: 0.3mm dashed #888;
+  }
+  .marker-wrap img {
+    width: 50mm; height: 50mm; margin: 10mm;
+    display: block; image-rendering: pixelated;
+  }
+  h1 { font-size: 13px; margin: 3mm 0 1mm; }
+  p { font-size: 11px; line-height: 1.35; margin: 0 0 2mm; }
+  .note { margin-top: 8mm; max-width: 180mm; }
+  @media print { .noprint { display: none; } }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <p class="noprint"><b>Print this page at Actual size / 100% scale. Do not choose “Fit to page”.</b></p>
+    <div class="pair">
+      <div class="card">
+        <div class="marker-wrap">
+          <img src="marker-id0.png" alt="ArUco marker id 0, copy 1">
+        </div>
+        <h1>Copy 1 · 4×4 · id 0 · 50 mm</h1>
+        <p>Cut on the dashed line. Keep the white border.</p>
+      </div>
+      <div class="card">
+        <div class="marker-wrap">
+          <img src="marker-id0.png" alt="ArUco marker id 0, copy 2">
+        </div>
+        <h1>Copy 2 · 4×4 · id 0 · 50 mm</h1>
+        <p>Spare card. Same size, same id.</p>
+      </div>
+    </div>
+    <div class="note">
+      <h1>CrackTrace scale marker · dictionary 4×4 · id 0 · target 50 mm</h1>
+      <p>Both squares are the same marker. One is enough to photograph with. Keep the second as a spare.</p>
+      <p>After printing, measure <b>one</b> black square with a ruler. Use that measured length in the code, even if it is 49 mm instead of 50.</p>
+      <p>Place the card beside the crack, not on top of it. Do not cover the pattern with glossy tape.</p>
+    </div>
+  </div>
+</body>
+</html>
