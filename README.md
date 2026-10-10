@@ -54,6 +54,15 @@ python aruco-marker/make_marker.py
 
 Open `aruco-marker/print.html`, print at **Actual size**, measure one black square with a ruler, and set `MARKER_MM` in `.env`.
 
+## Tests and golden images
+
+```powershell
+pytest                          # all tests; golden images are generated in memory
+python tests/make_synthetic.py  # optional: write them to tests/golden/ to look at
+```
+
+`tests/make_synthetic.py` builds 17 synthetic concrete images with cracks of exactly known width and length and an ArUco marker of known size (300 px = 50 mm, so 1 px = 0.1667 mm), plus blurry, dark, overexposed, glare, tilted, no-marker, no-crack and stain variants. Each case has a mask, a crack-id label image and a JSON file with the ground truth. The images are deterministic (fixed seed), so they are not committed.
+
 ## Datasets
 
 See [docs/DATASETS.md](docs/DATASETS.md). The public datasets (Özgenel segmentation, Özgenel classification, SDNET2018, and the masonry set) are all CC BY 4.0. They are not stored in this repository; only the fixed split lists in `data/splits/` are. After downloading the datasets into `data/public/`:

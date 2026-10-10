@@ -244,6 +244,7 @@ models/*.pth
 
 # Generated outputs
 outputs/
+tests/golden/
 eval/results/raw/
 bench/results/raw/
 
