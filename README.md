@@ -60,6 +60,7 @@ Open `aruco-marker/print.html`, print at **Actual size**, measure one black squa
 pytest                          # all tests; golden images are generated in memory
 python tests/make_synthetic.py  # optional: write them to tests/golden/ to look at
 python -m vision.io photo.jpg video.mp4 --save   # check that your own files load upright
+python -m vision.quality photo.jpg video.mp4 --csv outputs\quality.csv   # blur / exposure / glare verdicts
 ```
 
 `tests/make_synthetic.py` builds 17 synthetic concrete images with cracks of exactly known width and length and an ArUco marker of known size (300 px = 50 mm, so 1 px = 0.1667 mm), plus blurry, dark, overexposed, glare, tilted, no-marker, no-crack and stain variants. Each case has a mask, a crack-id label image and a JSON file with the ground truth. The images are deterministic (fixed seed), so they are not committed.
