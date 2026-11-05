@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 import cv2
 import numpy as np
 
-from vision.io import to_working, working_copy
+from vision.io import iter_video_frames, save_image, to_working, video_info, working_copy
 
 DARK_LEVEL = 10      # gray value counted as "black"
 BRIGHT_LEVEL = 245   # gray value counted as "white"
@@ -159,6 +159,70 @@ def assess_quality(img: np.ndarray, thresholds: QualityThresholds = DEFAULT_THRE
     }
 
 
+def best_frame_from_video(path, step: int = 3, save_to=None, top_k: int = 3, accept=None,
+                          thresholds: QualityThresholds = DEFAULT_THRESHOLDS):
+    """Tool `best_frame_from_video`: pick the sharpest frame of a (shaky) video.
+
+    Scores every `step`-th frame by blur effect on its working copy (lower = sharper; it
+    does not change with scene content as the camera moves, unlike Laplacian variance).
+    Only the best frame(s) are kept in memory. The winner then gets a full
+    `assess_quality`, so exposure and glare are checked too.
+
+    `accept(frame) -> bool` (optional), e.g. "the scale marker is visible": the result is
+    then the sharpest frame that passes it. It is only called on frames sharper than the
+    current accepted best, so it runs a handful of times, not on every frame. If no frame
+    passes, the sharpest frame is returned with `accepted=False`.
+
+    Returns `(result, frame)`. `result` has frame_index, time_s, blur_effect, blur_score,
+    frames_scored, frames_total, sharp_frames (scored frames under the blur limit),
+    candidates (top_k sharpest overall), accepted (None without `accept`), verdict,
+    quality (assess_quality of the winner) and frame_path if saved.
+    """
+    if step < 1:
+        raise ValueError("step must be >= 1")
+    info = video_info(path)
+    scored = []  # (blur_effect, frame_index)
+    best = best_ok = None  # (blur_effect, frame_index, frame)
+    frames_total = accept_calls = 0
+    for index, frame in iter_video_frames(path, 1):
+        frames_total = index + 1
+        if index % step:
+            continue
+        small, _ = working_copy(frame)
+        be, _ = blur_effect(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY))
+        scored.append((be, index))
+        if best is None or be < best[0]:
+            best = (be, index, frame)
+        if accept is not None and (best_ok is None or be < best_ok[0]):
+            accept_calls += 1
+            if accept(frame):
+                best_ok = (be, index, frame)
+    if best is None:
+        raise ValueError(f"{path}: video has no frames")
+
+    be, index, frame = best_ok or best
+    quality = assess_quality(frame, thresholds)
+    fps = info["fps"] or 0.0
+    result = {
+        "frame_index": index,
+        "time_s": round(index / fps, 3) if fps else None,
+        "blur_effect": round(be, 4),
+        "blur_score": quality["blur_score"],
+        "frames_scored": len(scored),
+        "frames_total": frames_total,
+        "step": step,
+        "sharp_frames": sum(s <= thresholds.blur_effect for s, _ in scored),
+        "candidates": [{"frame_index": i, "blur_effect": round(s, 4)} for s, i in sorted(scored)[:top_k]],
+        "accepted": None if accept is None else best_ok is not None,
+        "accept_calls": accept_calls,
+        "verdict": quality["verdict"],
+        "quality": quality,
+    }
+    if save_to is not None:
+        result["frame_path"] = str(save_image(save_to, frame))
+    return result, frame
+
+
 def main(argv=None):
     """Print quality scores: `python -m vision.quality photo.jpg video.mp4 [--csv out.csv]`."""
     import argparse
@@ -172,22 +236,34 @@ def main(argv=None):
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--step", type=int, default=5, help="score every n-th video frame")
     ap.add_argument("--csv", type=Path, help="also write all scores to this CSV file")
+    ap.add_argument("--best", action="store_true",
+                    help="for videos: pick the sharpest frame and save it to outputs/<name>_best.jpg")
     args = ap.parse_args(argv)
 
-    cols = ["blur_effect", "detail_blur_effect", "blur_score", "mean_brightness", "dark_ratio",
-            "bright_ratio", "glare_ratio"]
+    cols = {"blur_effect": "blur", "detail_blur_effect": "detail", "blur_score": "laplacian",
+            "mean_brightness": "mean", "dark_ratio": "dark", "bright_ratio": "bright",
+            "glare_ratio": "glare"}
     rows = []
-    print(f"{'file':<28}{'frame':>6}  {'verdict':<12}" + "".join(f"{c:>20}" for c in cols))
+    header = f"{'file':<24}{'frame':>6}  {'verdict':<12}" + "".join(f"{h:>10}" for h in cols.values())
     for f in args.files:
         try:
+            if args.best and f.suffix.lower() in VIDEO_SUFFIXES:
+                r, _ = best_frame_from_video(f, step=args.step, save_to=Path("outputs") / f"{f.stem}_best.jpg")
+                cands = ", ".join(f"{c['frame_index']} ({c['blur_effect']:.3f})" for c in r["candidates"])
+                print(f"{f.name}: best frame {r['frame_index']} at {r['time_s']} s, blur effect "
+                      f"{r['blur_effect']:.3f}, verdict {r['verdict']}; {r['sharp_frames']}/{r['frames_scored']} "
+                      f"scored frames sharp; top: {cands}\n  saved {r['frame_path']}")
+                continue
             if f.suffix.lower() in VIDEO_SUFFIXES:
                 items = ((i, fr) for i, fr in iter_video_frames(f, args.step))
             else:
                 items = [("", load_image(f))]
             for idx, img in items:
                 q = assess_quality(img)
+                if not rows:
+                    print(header)
                 rows.append({"file": f.name, "frame": idx, "verdict": q["verdict"], **{c: q[c] for c in cols}})
-                print(f"{f.name[:27]:<28}{idx!s:>6}  {q['verdict']:<12}" + "".join(f"{q[c]:>20}" for c in cols))
+                print(f"{f.name[:23]:<24}{idx!s:>6}  {q['verdict']:<12}" + "".join(f"{q[c]:>10}" for c in cols))
         except (ImageLoadError, VideoLoadError) as e:
             print(f"ERROR {e}")
     if args.csv and rows:

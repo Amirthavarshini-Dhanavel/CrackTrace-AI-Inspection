@@ -26,3 +26,13 @@
   - Calibration (by eye on video frames): sharp 0.17-0.25, slightly soft 0.30-0.33, motion-blurred 0.33-0.42; sharp Ozgenel photos max 0.327. Threshold 0.33. All 17 golden cases get the expected verdict.
   - Blur on the working copy hides full-res defocus (sigma-3 blur on 12 MP still scores 0.30). `detail_blur_effect` (1024 px full-res centre crop) is reported; limit not set yet because sharp phone photos already score 0.28-0.45 at full res. Needs 50 MP calibration.
   - Exposure/glare limits: dark mean < 40 or > 40% pixels < 10; overexposed mean > 225 or > 30% pixels > 245; glare > 2% pixels with V > 250 (own photo 0.4%, Ozgenel max 0.13%). White marker paper in sun can trip glare: pass the marker box in `ignore_boxes`.
+- Phase 2.3: `best_frame_from_video` in `vision/quality.py` (CLI `python -m vision.quality clip.mp4 --best`).
+  - Ranked by blur effect on every 3rd frame; top-3 candidates and `sharp_frames` returned; optional `accept(frame)` filter.
+  - Own videos: 184655 -> frame 27 (0.178) has **no marker**; with "marker visible" required -> frame 306 (0.1785), 13 detector calls. 184755 -> frame 9 (0.167) with marker. ~5 s per 10 s 720p clip.
+  - Blur effect saturates at ~0.75-0.8 for motion blur longer than ~11 px (its re-blur filter length); among such frames video compression decides the order. Irrelevant in practice (sharp_frames = 0 -> recapture).
+- Phase 2.4: `vision/enhance.py` `enhance` (CLI `python -m vision.enhance photo.jpg --box X Y W H`).
+  - Crop (padding max(16 px, 15%)) -> denoise -> CLAHE -> zoom (auto to 1024 px, max 4x, `fx=fy`). Mapping back within 0.1 px.
+  - Crack separation (contrast / texture std) on golden images: original 12.3, CLAHE 5.0, denoise 15.4, denoise+CLAHE 7.9. Default = denoise + zoom; CLAHE optional, to be checked against detector confidence in 2.6.
+  - NLM denoise 0.56 s/MP (28 s on 50 MP): refused above 4 MP. CLAHE on full 12 MP: 0.03 s.
+  - `cv2.imwrite` returns False on non-ASCII Windows paths (nothing written): added `vision.io.save_image` (imencode + tofile).
+  - Own photo: crack partly filled with dry grass -- a real-world challenge for detection later.

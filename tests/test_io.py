@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from vision.io import (ImageLoadError, VideoLoadError, decode_image, iter_video_frames, load_image,
-                       to_full, to_working, video_info, working_copy)
+                       save_image, to_full, to_working, video_info, working_copy)
 
 
 def jpeg_with_orientation(img, orientation):
@@ -96,6 +96,20 @@ def test_unreadable_files_raise_clear_errors(tmp_path, data, message):
     p.write_bytes(data)
     with pytest.raises(ImageLoadError, match=message):
         load_image(p)
+
+
+@pytest.mark.parametrize("name", ["a.png", "b.jpg"])
+def test_save_image_handles_non_ascii_paths_and_creates_folders(tmp_path, landscape, name):
+    p = save_image(tmp_path / "new folder" / "fissure é 写真" / name, landscape)
+    out = load_image(p)
+    assert out.shape == landscape.shape
+    if name.endswith(".png"):
+        assert np.array_equal(out, landscape)
+
+
+def test_save_image_rejects_unknown_extension(tmp_path, landscape):
+    with pytest.raises(ValueError):
+        save_image(tmp_path / "x.notanimage", landscape)
 
 
 def test_image_load_error_is_a_value_error():

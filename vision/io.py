@@ -63,6 +63,26 @@ def load_image(path: str | Path) -> np.ndarray:
     return decode_image(np.fromfile(path, dtype=np.uint8).tobytes(), name=str(path))
 
 
+def save_image(path: str | Path, img: np.ndarray, jpeg_quality: int = 95) -> Path:
+    """Write an image (format from the extension), creating folders as needed.
+
+    Encodes with `cv2.imencode` and writes with NumPy, because `cv2.imwrite` on Windows
+    fails silently for paths with non-ASCII characters.
+    """
+    path = Path(path)
+    ext = path.suffix.lower() or ".png"
+    params = [cv2.IMWRITE_JPEG_QUALITY, jpeg_quality] if ext in {".jpg", ".jpeg"} else []
+    try:
+        ok, buf = cv2.imencode(ext, img, params)
+    except cv2.error:
+        ok = False
+    if not ok:
+        raise ValueError(f"{path}: cannot encode image as {ext}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    buf.tofile(path)
+    return path
+
+
 def working_copy(img: np.ndarray, max_side: int = WORKING_MAX_SIDE) -> tuple[np.ndarray, float]:
     """Downscaled copy whose longest side is at most `max_side`, plus its scale factor.
 
