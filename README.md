@@ -63,6 +63,18 @@ python -m vision.io photo.jpg video.mp4 --save   # check that your own files loa
 python -m vision.quality photo.jpg video.mp4 --csv outputs\quality.csv   # blur / exposure / glare verdicts
 python -m vision.quality clip.mp4 --best        # sharpest frame -> outputs\clip_best.jpg
 python -m vision.enhance photo.jpg --box 1300 1600 300 200   # denoise + zoom a region -> outputs\
+python -m vision.marker photo.jpg --marker-mm 49.6   # ArUco scale: mm per pixel, tilted / too far
+python -m vision.segment photo.jpg              # classical crack detector -> outputs\<name>_mask.png
+python -m vision.measure mask.png --mm-per-px 0.1667   # width / length of each crack in a mask
+python -m vision.compare before.jpg after.jpg   # align two photos of the same crack
+python -m vision.privacy photo.jpg              # blur faces (downloads the YuNet model once)
+```
+
+Run the whole vision pipeline on a photo or a shaky video (best frame with the marker is picked):
+
+```powershell
+python -m vision.inspect photo.jpg              # -> outputs\<name>_overlay.jpg, _mask.png, _inspection.json
+python -m vision.inspect today.jpg --previous last_month.jpg --marker-mm 49.6   # + growth comparison
 ```
 
 `tests/make_synthetic.py` builds 17 synthetic concrete images with cracks of exactly known width and length and an ArUco marker of known size (300 px = 50 mm, so 1 px = 0.1667 mm), plus blurry, dark, overexposed, glare, tilted, no-marker, no-crack and stain variants. Each case has a mask, a crack-id label image and a JSON file with the ground truth. The images are deterministic (fixed seed), so they are not committed.
