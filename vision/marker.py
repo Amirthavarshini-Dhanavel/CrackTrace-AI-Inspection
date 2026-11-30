@@ -204,8 +204,11 @@ def main(argv=None):
     import json
     from pathlib import Path
 
+    from dotenv import load_dotenv
+
     from vision.io import ImageLoadError, load_image
 
+    load_dotenv()   # MARKER_MM from .env
     ap = argparse.ArgumentParser(description=main.__doc__)
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--marker-mm", type=float)

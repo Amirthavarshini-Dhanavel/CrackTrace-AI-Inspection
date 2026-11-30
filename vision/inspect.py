@@ -177,7 +177,11 @@ def main(argv=None):
     """`python -m vision.inspect photo.jpg [--previous old.jpg] [--marker-mm 49.6] [--out outputs]`."""
     import argparse
 
+    from dotenv import load_dotenv
+
     from vision.io import ImageLoadError, VideoLoadError
+
+    load_dotenv()   # MARKER_MM from .env
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="+", type=Path, help="photos or videos")

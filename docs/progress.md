@@ -60,3 +60,6 @@
   (0.75-0.95 px) from blur and rounding alone -> `growth_significant` only above 1.5 px x resolution ratio.
 - 2.9 `vision/privacy.py`: YuNet (230 KB, MIT) downloaded on first use to `models/` (git-ignored); 0 faces on surfaces.
 - 2.10/2.11 overlay + `vision.inspect`: 50 MP image in 3.7 s on the laptop (detector 2.4 s of it); 720p frame < 0.3 s.
+- Step 0 (repo reset for the free stack): single `requirements.txt` (pip OpenCV 5 merged, boto3 out, openai + python-dotenv in),
+  new `.env.example` (OpenAI-compatible LLM, SQLite, engineer password), `infra/` and `requirements-stock-cv.txt` removed,
+  GitHub Actions `tests.yml` + README badge, README rewritten. CLIs load `.env`.

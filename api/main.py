@@ -11,7 +11,7 @@ app = FastAPI(title="CrackTrace")
 
 @app.get("/api/health")
 def health() -> dict:
-    """Report the loaded OpenCV build; on AWS `cv2_path` must point under /opt/cool."""
+    """Report the loaded OpenCV build (version and where cv2 was imported from)."""
     return {
         "status": "ok",
         "opencv_version": cv2.__version__,
